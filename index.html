@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>세계 무역 시뮬레이션 | 6학년 사회</title>
+    <meta name="description" content="초등학교 6학년 사회과 세계 무역 체험 시뮬레이션 게임 - 원자재 수입, 상품 생산, 수출 체험">
+    <!-- Google Fonts: Noto Sans KR (한국어 고딕체) + Noto Color Emoji -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Gowun+Batang&family=Noto+Sans+KR:wght@100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <!-- Google Material Symbols (UI 아이콘) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <span class="logo-icon">🌍</span>
+        <div>
+            <h1>세계 무역 시뮬레이션</h1>
+            <p class="subtitle">초등 6학년 사회 | 수출과 수입 체험</p>
+        </div>
+    </div>
+    <div class="header-right">
+        <div id="hud" style="display:none; gap:1rem; align-items:center; display:none;">
+            <span class="hud-item">🏳️ <span id="hud-country">-</span></span>
+            <span class="hud-item">💰 <span id="hud-money">$1,000</span></span>
+            <span class="hud-item badge" id="hud-turn">1턴</span>
+        </div>
+    </div>
+</header>
+
+<main>
+
+<!-- ===== 화면 0: 로그인 ===== -->
+<section id="sec-login" class="screen active">
+    <div class="center-box">
+        <div class="title-badge">환영합니다!</div>
+        <h2>세계 무역 시뮬레이션</h2>
+        <p class="desc">학급 정보와 비밀번호를 입력하고 게임을 시작하세요.</p>
+        
+        <div class="login-box">
+            <div class="form-group">
+                <label for="input-grade-class">학년/반</label>
+                <input type="text" id="input-grade-class" class="form-control" placeholder="예: 6학년 1반" value="6학년 1반">
+            </div>
+            <div class="form-group">
+                <label for="input-name">이름</label>
+                <input type="text" id="input-name" class="form-control" placeholder="본인 이름 입력">
+            </div>
+            <div class="form-group">
+                <label for="input-pin">비밀번호 (숫자 4자리)</label>
+                <input type="password" id="input-pin" class="form-control" placeholder="1234" maxlength="4">
+            </div>
+            <button id="btn-login" class="btn btn-primary btn-lg" style="width:100%;margin-top:1rem;">게임 시작 (이어서 하기)</button>
+        </div>
+        
+        <div style="margin-top:3rem;">
+            <button id="btn-teacher-mode" class="btn btn-secondary btn-sm"><span class="material-symbols-outlined" style="font-size:1.2rem;">admin_panel_settings</span> 교사 화면 열기</button>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 화면 1: 국가 선택 ===== -->
+<section id="sec-map" class="screen">
+    <div class="map-header">
+        <h2>🌍 어떤 나라로 무역을 시작할까요?</h2>
+        <p>나라를 클릭하면 그 나라의 자원과 특산품을 확인할 수 있어요!</p>
+    </div>
+    <div class="country-list-grid">
+        <div class="country-list-card" data-country="usa">
+            <span class="cl-flag">🇺🇸</span>
+            <div class="cl-info"><strong>미국</strong><small>항공기·식량 수출국</small></div>
+        </div>
+        <div class="country-list-card" data-country="china">
+            <span class="cl-flag">🇨🇳</span>
+            <div class="cl-info"><strong>중국</strong><small>전자제품·철강 생산 강국</small></div>
+        </div>
+        <div class="country-list-card" data-country="korea">
+            <span class="cl-flag">🇰🇷</span>
+            <div class="cl-info"><strong>대한민국</strong><small>반도체·선박 수출국</small></div>
+        </div>
+        <div class="country-list-card" data-country="japan">
+            <span class="cl-flag">🇯🇵</span>
+            <div class="cl-info"><strong>일본</strong><small>자동차·전자 기술 강국</small></div>
+        </div>
+        <div class="country-list-card" data-country="germany">
+            <span class="cl-flag">🇩🇪</span>
+            <div class="cl-info"><strong>독일</strong><small>자동차·기계류 수출국</small></div>
+        </div>
+        <div class="country-list-card" data-country="saudi">
+            <span class="cl-flag">🇸🇦</span>
+            <div class="cl-info"><strong>사우디아라비아</strong><small>세계 최대 원유 보유국</small></div>
+        </div>
+        <div class="country-list-card" data-country="australia">
+            <span class="cl-flag">🇦🇺</span>
+            <div class="cl-info"><strong>호주</strong><small>철광석·석탄 자원 강국</small></div>
+        </div>
+        <div class="country-list-card" data-country="brazil">
+            <span class="cl-flag">🇧🇷</span>
+            <div class="cl-info"><strong>브라질</strong><small>식량·천연고무·철광석 수출</small></div>
+        </div>
+    </div>
+
+    <!-- 국가 정보 패널 -->
+    <div id="country-info-panel" class="country-info-panel hidden">
+        <div class="cip-header">
+            <span id="cip-flag" style="font-size:3.5rem;">🏳️</span>
+            <div>
+                <h3 id="cip-name"></h3>
+                <p id="cip-desc" style="color:var(--text-secondary);margin:0;font-size:0.92rem;"></p>
+            </div>
+        </div>
+        <!-- 왜 무역이 필요한지 스토리 -->
+        <div class="story-box">
+            <p id="cip-story"></p>
+        </div>
+        <div class="cip-goods">
+            <div class="goods-box export">
+                <h4>🪨 자연 생산 자원 (보유)</h4>
+                <div id="cip-produces" class="goods-list"></div>
+            </div>
+            <div class="goods-box import">
+                <h4>❌ 반드시 수입해야 할 자원</h4>
+                <div id="cip-needs" class="goods-list"></div>
+            </div>
+            <div class="goods-box" style="border-left:3px solid var(--purple);">
+                <h4>🏭 생산 가능한 완제품</h4>
+                <div id="cip-makes" class="goods-list"></div>
+            </div>
+        </div>
+        <button id="btn-select-country" class="btn btn-primary btn-lg" style="width:100%;">이 나라로 무역 시작! ✈️</button>
+    </div>
+</section>
+
+<!-- ===== 화면 2: 게임 ===== -->
+<section id="sec-game" class="screen">
+    <div class="game-layout">
+        <!-- 왼쪽: 내 현황 -->
+        <div class="panel my-country-panel">
+            <h3 class="panel-title"><span class="material-symbols-outlined" style="font-size:1.1rem;vertical-align:-3px;">home</span> 내 나라 현황</h3>
+            <div id="my-country-header" class="my-country-header"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.8rem;">
+                <div class="asset-card">
+                    <span class="material-symbols-outlined asset-icon">payments</span>
+                    <div class="asset-label">보유 자금</div>
+                    <div class="asset-value green" id="asset-money">$1,000</div>
+                </div>
+                <div class="asset-card">
+                    <span class="material-symbols-outlined asset-icon">local_shipping</span>
+                    <div class="asset-label">수출 횟수</div>
+                    <div class="asset-value blue" id="asset-exports">0회</div>
+                </div>
+            </div>
+
+            <!-- GDP 성장 지표 패널 -->
+            <div class="gdp-panel">
+                <div class="gdp-panel-title">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">monitoring</span>
+                    경제 규모 성장 현황
+                </div>
+                <div class="gdp-grid">
+                    <div class="gdp-item">
+                        <div class="gdp-label">초기 GDP</div>
+                        <div class="gdp-value" id="gdp-initial">-</div>
+                    </div>
+                    <div class="gdp-item">
+                        <div class="gdp-label">현재 GDP</div>
+                        <div class="gdp-value" id="gdp-current" style="color:var(--green);">-</div>
+                    </div>
+                    <div class="gdp-item">
+                        <div class="gdp-label">성장률</div>
+                        <div class="gdp-value" id="gdp-rate">-</div>
+                    </div>
+                    <div class="gdp-item">
+                        <div class="gdp-label">무역수지</div>
+                        <div class="gdp-value" id="gdp-balance">-</div>
+                    </div>
+                </div>
+                <div class="gdp-bar-wrap">
+                    <div class="gdp-bar-label">리:프관 GDP 성장</div>
+                    <div class="gdp-bar-bg">
+                        <div class="gdp-bar-fill" id="gdp-bar"></div>
+                    </div>
+                    <div class="gdp-bar-desc" id="gdp-bar-desc">대비 -</div>
+                </div>
+            </div>
+
+            <div id="resource-panel-content" class="resource-panel-content"></div>
+            <div class="mini-chart-box">
+                <h4 style="font-size:0.82rem;margin-bottom:0.4rem;color:var(--text-secondary);">
+                    <span class="material-symbols-outlined" style="font-size:0.9rem;vertical-align:-2px;">trending_up</span>
+                    자산 및 GDP 변화
+                </h4>
+                <canvas id="mini-chart" height="70"></canvas>
+            </div>
+        </div>
+
+        <!-- 가운데: 단계별 무역 탭 -->
+        <div class="panel trade-center-panel">
+            <div class="turn-header">
+                <span id="turn-label" class="turn-badge">1턴</span>
+                <div id="event-banner" class="event-banner hidden"></div>
+            </div>
+            <!-- 페이즈 탭 네비 -->
+            <div id="phase-nav" class="phase-nav"></div>
+            <!-- 탭 콘텐츠 -->
+            <div id="import-tab"  class="tab-content">
+                <div id="market-panel-content"></div>
+            </div>
+            <div id="produce-tab" class="tab-content" style="display:none;">
+                <div id="production-panel-content"></div>
+            </div>
+            <div id="export-tab"  class="tab-content" style="display:none;">
+                <div id="export-panel-content"></div>
+            </div>
+            <button id="btn-end-turn" class="btn btn-secondary" style="width:100%;margin-top:1rem;">다음 턴으로 →</button>
+        </div>
+
+        <!-- 오른쪽: 교역 상대국 -->
+        <div class="panel partners-panel">
+            <h3 class="panel-title">🌏 교역 상대국</h3>
+            <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:0.8rem;">각 나라가 어떤 자원을 팔고 무엇을 필요로 하는지 확인하세요.</p>
+            <div id="partners-list" class="partners-list"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 화면 3: 결과 ===== -->
+<section id="sec-result" class="screen">
+    <div class="result-container">
+        <div class="result-header">
+            <div id="result-flag" style="font-size:5rem;text-align:center;"></div>
+            <h2 id="result-title"></h2>
+            <p id="result-comment" class="result-comment"></p>
+        </div>
+        <div class="result-grid">
+            <div class="result-stat-card"><div style="font-size:2rem;">💰</div><div class="rs-label">최종 자산</div><div class="rs-value green" id="result-money"></div></div>
+            <div class="result-stat-card"><div style="font-size:2rem;">📤</div><div class="rs-label">총 수출 횟수</div><div class="rs-value blue" id="result-exports"></div></div>
+            <div class="result-stat-card"><div style="font-size:2rem;">📥</div><div class="rs-label">총 수입 횟수</div><div class="rs-value purple" id="result-imports"></div></div>
+            <div class="result-stat-card"><div style="font-size:2rem;">📊</div><div class="rs-label">무역수지</div><div class="rs-value" id="result-balance"></div></div>
+        </div>
+        <div class="chart-box">
+            <h3>턴별 자산 변화 그래프</h3>
+            <canvas id="result-chart" style="max-height:260px;"></canvas>
+        </div>
+        <div class="result-log">
+            <h3>📋 거래 이력</h3>
+            <div id="trade-log" class="trade-log-inner"></div>
+        </div>
+        <div class="result-actions">
+            <button id="btn-export-csv" class="btn btn-primary">📥 결과 CSV 저장</button>
+            <button id="btn-destroy"    class="btn btn-danger">🗑️ 기록 즉시 파기</button>
+            <button id="btn-retry"      class="btn btn-secondary">🔄 다시 하기</button>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<!-- 협상 대시보드 모달 -->
+<div id="modal-negotiation" class="modal">
+    <div class="modal-content" style="max-width:500px;text-align:center;">
+        <span id="close-modal-nego" class="close-btn">&times;</span>
+        <h2 id="nego-title" style="margin-bottom:0.5rem;">🤝 가격 협상</h2>
+        <div id="nego-partner" style="font-size:3rem;margin:1rem 0;"></div>
+        
+        <div class="nego-bubble" id="nego-bubble">
+            우리나라의 고품질 자원을 구매하시겠습니까? 가격을 제안해 보세요.
+        </div>
+        
+        <div class="nego-info" style="background:var(--bg);padding:1rem;border-radius:var(--radius-sm);margin:1.5rem 0;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+                <span style="color:var(--text-secondary);">품목 및 수량</span>
+                <strong id="nego-item"></strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+                <span style="color:var(--text-secondary);">상대방 제시 단가</span>
+                <strong id="nego-ai-price" style="color:var(--blue);font-size:1.1rem;"></strong>
+            </div>
+        </div>
+
+        <div style="margin-bottom:1.5rem;text-align:left;">
+            <label style="font-size:0.85rem;color:var(--text-secondary);display:block;margin-bottom:0.3rem;">나의 희망 단가 제안 (남은 기회: <span id="nego-tries" style="color:var(--yellow);font-weight:bold;">3</span>번)</label>
+            <div style="display:flex;gap:0.5rem;">
+                <input type="number" id="nego-my-price" class="form-control" style="flex:1;font-size:1.1rem;text-align:center;">
+                <button id="btn-nego-propose" class="btn btn-secondary">제안하기</button>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:1rem;">
+            <button id="btn-nego-accept" class="btn btn-primary" style="flex:1;">현재가 수락 및 거래</button>
+            <button id="btn-nego-cancel" class="btn btn-danger" style="flex:1;">협상 결렬 (취소)</button>
+        </div>
+    </div>
+</div>
+
+<!-- 교사 대시보드 모달 -->
+<div id="modal-teacher" class="modal">
+    <div class="modal-content" style="max-width:900px;">
+        <span id="close-modal-teacher" class="close-btn">&times;</span>
+        <h2>👨‍🏫 학급 무역 현황 대시보드</h2>
+        <div id="teacher-login-area" style="margin:2rem 0;">
+            <p>교사 비밀번호를 입력하세요.</p>
+            <div style="display:flex;gap:0.5rem;max-width:300px;margin-top:0.5rem;">
+                <input type="password" id="teacher-pin" class="form-control" placeholder="숫자 4자리" maxlength="4">
+                <button id="btn-teacher-login" class="btn btn-primary">확인</button>
+            </div>
+        </div>
+        <div id="teacher-dashboard-area" style="display:none;margin-top:1.5rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                <h3 style="font-size:1.1rem;color:var(--blue);">실시간 학생 데이터</h3>
+                <button id="btn-teacher-refresh" class="btn btn-secondary btn-sm"><span class="material-symbols-outlined">refresh</span> 새로고침</button>
+            </div>
+            <div class="table-responsive">
+                <table class="teacher-table">
+                    <thead>
+                        <tr>
+                            <th>학급</th>
+                            <th>이름</th>
+                            <th>국가</th>
+                            <th>현재 자산</th>
+                            <th>무역 수지</th>
+                            <th>수출/수입</th>
+                            <th>상태</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacher-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 푸터 정책 모달 -->
+<div id="modal-policy" class="modal">
+    <div class="modal-content">
+        <span id="close-modal" class="close-btn">&times;</span>
+        <h2 id="modal-title"></h2>
+        <div id="modal-body" style="white-space:pre-wrap;color:var(--text-secondary);line-height:1.7;margin-top:1rem;"></div>
+    </div>
+</div>
+
+<!-- 푸터 -->
+<footer>
+    <div class="footer-links">
+        <a href="#" id="link-privacy">개인정보 처리방침</a> |
+        <a href="#" id="link-terms">이용약관</a> |
+        <a href="#" id="link-contact">문의 / 담당자</a>
+    </div>
+    <p>© 2026 에듀텍 시뮬레이션 연구소 | 시행일: 2026년 8월 13일 | 초등 6학년 사회과 교육용</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

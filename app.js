@@ -941,13 +941,18 @@ document.getElementById("btn-nego-accept").addEventListener("click", () => {
             alert("재고가 부족합니다."); return;
         }
         G.goodsInventory[itemId] -= qty;
-        G.money += total;
-        G.totalEarned += total;
+        
+        // 10% 관세 적용
+        const tariff = Math.floor(total * 0.1);
+        const netProfit = total - tariff;
+        
+        G.money += netProfit;
+        G.totalEarned += netProfit;
         G.exportCount++;
         partner.relation = "friendly";
         const g = GOODS[itemId];
-        G.tradeLog.push({ type:"export", text:`📤 ${partner.flag}${partner.name}에 ${g.name} ${qty}개 수출 (단가 $${aiPrice}) → +$${total.toLocaleString()}`, turn:G.turn });
-        alert(`✅ 수출 성공! +$${total.toLocaleString()}`);
+        G.tradeLog.push({ type:"export", text:`📤 ${partner.flag}${partner.name}에 ${g.name} ${qty}개 수출 (단가 $${aiPrice}, 관세 -$${tariff.toLocaleString()}) → +$${netProfit.toLocaleString()}`, turn:G.turn });
+        alert(`✅ 수출 성공! (관세 -$${tariff.toLocaleString()})\n최종 입금: +$${netProfit.toLocaleString()}`);
     }
 
     renderResourcePanel();
